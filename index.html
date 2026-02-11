@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Real Deal Parallel Logistics</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #111;
+    color: #fff;
+}
+
+header {
+    background: #f5c400;
+    color: #000;
+    padding: 20px;
+    font-size: 26px;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+header small {
+    display: block;
+    font-size: 14px;
+    margin-top: 5px;
+}
+
+.container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 20px;
+}
+
+.overview {
+    background: #1c1c1c;
+    padding: 15px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+}
+
+.stats {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.card {
+    flex: 1;
+    background: #1c1c1c;
+    padding: 15px;
+    border-radius: 6px;
+    text-align: center;
+}
+
+.card h3 {
+    margin: 0;
+    font-size: 28px;
+    color: #f5c400;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #1c1c1c;
+}
+
+th, td {
+    padding: 12px;
+    border-bottom: 1px solid #333;
+    text-align: left;
+    font-size: 14px;
+}
+
+th {
+    background: #f5c400;
+    color: #000;
+}
+
+.status {
+    color: #f5c400;
+    font-weight: bold;
+}
+
+.call-btn {
+    background: #f5c400;
+    color: #000;
+    border: none;
+    padding: 6px 10px;
+    cursor: pointer;
+    border-radius: 4px;
+    font-weight: bold;
+}
+
+.call-btn:hover {
+    background: #ffdb4d;
+}
+
+footer {
+    margin-top: 30px;
+    padding: 15px;
+    background: #000;
+    text-align: center;
+    font-size: 13px;
+    color: #777;
+}
+
+/* Modal */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.85);
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-content {
+    background: #222;
+    padding: 20px;
+    width: 320px;
+    border-radius: 6px;
+    text-align: center;
+}
+
+.modal-content h3 {
+    color: #f5c400;
+}
+
+input {
+    width: 100%;
+    padding: 8px;
+    margin: 10px 0;
+    border: none;
+    border-radius: 4px;
+}
+
+.error {
+    color: red;
+    font-size: 13px;
+}
+
+.close {
+    background: #444;
+    color: #fff;
+    border: none;
+    padding: 6px;
+    width: 100%;
+    margin-top: 8px;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    Real Deal Parallel Logistics
+    <small>Operations & Order Management Dashboard</small>
+</header>
+
+<div class="container">
+
+<div class="overview">
+    Monitor multi-store incoming orders and initiate OTP-secured client communication.
+</div>
+
+<div class="stats">
+    <div class="card">
+        <h3 id="orderCount">0</h3>
+        <p>Total Orders</p>
+    </div>
+    <div class="card">
+        <h3>Pending</h3>
+        <p>Order Status</p>
+    </div>
+    <div class="card">
+        <h3>5</h3>
+        <p>Active Workers</p>
+    </div>
+</div>
+
+<h2>Incoming Orders</h2>
+
+<table>
+<thead>
+<tr>
+<th>Customer</th>
+<th>Store</th>
+<th>Product</th>
+<th>Location</th>
+<th>Time</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="ordersBody">
+</tbody>
+</table>
+
+</div>
+
+<footer>
+© 2026 Real Deal Parallel Logistics | All Rights Reserved
+</footer>
+
+<!-- OTP Modal -->
+<div class="modal" id="otpModal">
+<div class="modal-content">
+<h3>OTP Verification</h3>
+<input type="text" id="workerNumber" placeholder="Enter your phone number">
+<button class="call-btn" onclick="verifyNumber()">Continue</button>
+<div class="error" id="errorMessage"></div>
+<button class="close" onclick="closeModal()">Close</button>
+</div>
+</div>
+
+<script>
+
+const names = ["John Miller","Sarah Adams","Michael Brown","Emily Davis","Chris Wilson"];
+const locations = ["New York, NY","Los Angeles, CA","Houston, TX","Chicago, IL","Miami, FL"];
+
+const storeProducts = {
+    "FreshMart Grocery": ["Rice 5kg","Cooking Oil 2L","Vegetables Pack","Milk 1L","Bread"],
+    "Urban Style Clothing": ["Men's Jacket","Women's Handbag","Running Shoes","T-Shirt","Jeans"],
+    "TechZone Electronics": ["Laptop","Smartphone","Headphones","Smart Watch","Camera"],
+    "Daily Bites Market": ["Fruit Basket","Chicken Pack","Eggs Tray","Soda Pack"],
+    "Elite Fashion Hub": ["Designer Dress","Leather Boots","Casual Shirt","Fashion Blazer"]
+};
+
+const stores = Object.keys(storeProducts);
+
+let orderCounter = 0;
+
+function generateOrder() {
+    const table = document.getElementById("ordersBody");
+
+    const name = names[Math.floor(Math.random()*names.length)];
+    const store = stores[Math.floor(Math.random()*stores.length)];
+    const productList = storeProducts[store];
+    const product = productList[Math.floor(Math.random()*productList.length)];
+    const location = locations[Math.floor(Math.random()*locations.length)];
+    const time = new Date().toLocaleTimeString();
+
+    const row = document.createElement("tr");
+
+    row.innerHTML = `
+        <td>${name}</td>
+        <td>${store}</td>
+        <td>${product}</td>
+        <td>${location}</td>
+        <td>${time}</td>
+        <td class="status">Pending</td>
+        <td><button class="call-btn" onclick="openModal()">Call Client</button></td>
+    `;
+
+    table.prepend(row);
+
+    orderCounter++;
+    document.getElementById("orderCount").innerText = orderCounter;
+}
+
+function openModal() {
+    document.getElementById("otpModal").style.display = "flex";
+    document.getElementById("workerNumber").value = "";
+    document.getElementById("errorMessage").innerText = "";
+}
+
+function closeModal() {
+    document.getElementById("otpModal").style.display = "none";
+}
+
+function verifyNumber() {
+    document.getElementById("errorMessage").innerText = 
+    "Kindly provide a valid USA number.";
+}
+
+/* Orders appear immediately */
+for(let i=0;i<3;i++){
+    generateOrder();
+}
+
+/* Orders continue trickling in */
+setInterval(generateOrder, 3000);
+
+</script>
+
+</body>
+  </html>
+  
